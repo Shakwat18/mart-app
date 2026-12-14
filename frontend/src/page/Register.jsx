@@ -1,11 +1,20 @@
 import React, { useState } from 'react'
-import { register_api } from '../../service/auth'
+import { login_api, register_api } from '../../service/auth'
+import {Link, useNavigate, useParams} from 'react-router'
+import { useEffect } from 'react'
 
 export default function Register() {
   const [form, setform]=useState({})
-const [toast, setToast]=useState({})
+const [toast, setToast]=useState()
 const [error,setError]=useState('')
 const [loginType, setLoginType]=useState('login')
+const {type}=useParams()
+
+useEffect(()=>{
+setLoginType(type)
+},[])
+const navigate= useNavigate()
+
 const errorMessage = typeof error === 'object' && error !== null
   ? error.message || ''
   : typeof error === 'string'
@@ -19,28 +28,27 @@ const errorMessage = typeof error === 'object' && error !== null
   const handleSubmit=async(e)=>{
     e.preventDefault()
 
-    if(!form.firstName){
-      return setError('Enter name')
+    if (loginType == 'register') {
+      if (!form.firstName) {
+        return setError('Enter name')
+      }
+      if (!form.lastName) {
+        return setError('Enter name')
+      }
     }
-    if( !form.lastName){
-      return setError('Enter name')
-    }
-    if(!form.email){
+if(loginType == 'register' || loginType== 'login'){
+    if (!form.email) {
       return setError('Enter email')
     }
-    if(!form.password || form.password.length < 8){
+    if (!form.password || form.password.length < 8) {
       return setError('Password must be at least 8 characters')
-    }
+    }}
 
-const res= await register_api(form)
-
-setToast({status:res.status,
-  message:res.message
-})
+const res=loginType== 'login' ? await login_api(form):await register_api(form)
+if (loginType == 'register' && res.ok) navigate('/verify-email')
+setToast(res.message)
 setTimeout(() => {
-  setToast({status:false,
-  message:''
-})
+  setToast('')
 }, 3000);
 
 
@@ -49,12 +57,12 @@ setTimeout(() => {
   }
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-slate-100 px-4 py-8">
-      {toast.status && (
+      {toast && (
         <div
           role="status"
           className="fixed right-4 top-4 z-50 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg"
         >
-          {toast.message}
+          {toast}
         </div>
       )}
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -101,18 +109,19 @@ setTimeout(() => {
             {errorMessage.toLowerCase().includes('password') && (
                            <p className='text-red-700'>{errorMessage}</p>
             )}
+            <Link to={'/forgot-password'} className='text-blue-500 cursor-pointer'>Forgot password?</Link>
           </div>
 
         
 
           <button
             type="submit"
-            className="h-11 w-full rounded-lg bg-slate-900 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+            className="h-11 w-full rounded-lg cursor-pointer bg-slate-900 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
           >
             Login
           </button>
            <div className='flex justify-center'>
-         I don't have a account__<strong className='cursor-pointer text-blue-700' onClick={()=>setLoginType('register')} > Create Account</strong>
+         I don't have a account__<strong className='cursor-pointer text-blue-700' onClick={()=>{navigate('/register'); setLoginType('register')}} > Create Account</strong>
         </div>
         </form>
         }
@@ -209,13 +218,13 @@ setTimeout(() => {
 
           <button
             type="submit"
-            onClick={()=> setLoginType('register')}
+            onClick={()=> {setLoginType('register')}}
             className="h-11 w-full rounded-lg bg-slate-900 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
           >
             Create account
           </button>
            <div className='flex justify-center'>
-         I have a account  <strong className='cursor-pointer text-blue-700' onClick={()=>setLoginType('login')} > Login</strong>
+         I have a account  <strong className='cursor-pointer text-blue-700' onClick={()=>{navigate('/login'); setLoginType('login')}} > Login</strong>
         </div>
         </form>
         }
