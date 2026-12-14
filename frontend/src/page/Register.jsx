@@ -200,7 +200,7 @@ setTimeout(() => {
                   key={role}
                   className="cursor-pointer rounded-lg border border-slate-300 px-2 py-2.5 text-center text-xs font-medium text-slate-600 transition has-[:checked]:border-slate-900 has-[:checked]:bg-slate-900 has-[:checked]:text-white"
                 >
-                  <input type="radio" name="account_type" value={role} onChange={handleChange} className="sr-only"  />
+                  <input type="radio" name="role" value={role} onChange={handleChange} className="sr-only"  />
                   {role.charAt(0).toUpperCase() + role.slice(1)}
                 </label>
               ))}

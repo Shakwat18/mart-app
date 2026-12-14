@@ -6,7 +6,7 @@ require("dotenv").config();
 
 exports.registerService = async (req,res) => {
   try {
-    const { firstName, lastName, email, password, account_type } = req.body;
+    const { firstName, lastName, email, password, role } = req.body;
 
     const hashpass = await bcrypt.hash(password, Number(process.env.salt));
  const isEmail= await authModel.findOne({email})
@@ -20,7 +20,7 @@ if(isEmail){
       lastName,
       email,
       password: hashpass,
-      account_type,
+      role,
     });
 
 
@@ -28,6 +28,7 @@ if(isEmail){
     const payload = {
       userId: data._id,
       email: data.email,
+      role:data.role
     };
 
     const emailVerifyToken = jwt.sign(payload, process.env.JWT_SECRET, {
@@ -63,6 +64,7 @@ exports.loginService = async (req,res) => {
     const payload = {
       userId: data._id,
       email: data.email,
+      role:data.role
     };
 
     const token = jwt.sign(payload, process.env.JWT_SECRET,{expiresIn:'3d'});

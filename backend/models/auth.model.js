@@ -12,7 +12,7 @@ const authSchema = mongoose.Schema({
         unique: true,
         required: true,
     },
-    account_type: {
+    role: {
         type: String,
         enum: ['customer', 'delivery_man', 'retailer'],
     },
