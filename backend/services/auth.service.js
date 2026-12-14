@@ -78,3 +78,29 @@ exports.loginService = async (req,res) => {
      res.status(500).json( { status: true, message: "Login failed", error: error.message });
   }
 };
+
+
+exports.verifyEmailService=async(req,res)=>{
+try {
+  const {token}= req.query
+const {email}=req.query
+const isEmailVerified= await authModel.aggregate([
+  {
+    $match:{email, emailVerifyToken:token},
+
+  },
+  {$count:'emailVerifyToken'}
+])
+
+if (isEmailVerified != 1 || isEmailVerified>1 || isEmailVerified<1){
+  res.status(404).json({ status: false, message: "Email is not verified" })
+}
+await authModel.updateOne({email},{emailVerifyToken:null})
+  res.status(200).json({ status: true, message: "Email is  verified" })
+
+} catch (error) {
+     res.status(500).json( { status: false, message: "Something is wrong", error: error.message });
+  
+}
+res.send(isEmailVerified)
+}
