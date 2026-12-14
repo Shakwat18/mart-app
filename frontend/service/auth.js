@@ -1,0 +1,18 @@
+
+export const register_api = async (payload) => {
+  const res = await fetch(`http://localhost:3000/api/auth/register`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  })
+const data =await res.json()
+  return data
+}
+
+
+
+
+
+

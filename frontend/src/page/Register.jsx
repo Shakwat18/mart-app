@@ -1,0 +1,226 @@
+import React, { useState } from 'react'
+import { register_api } from '../../service/auth'
+
+export default function Register() {
+  const [form, setform]=useState({})
+const [toast, setToast]=useState({})
+const [error,setError]=useState('')
+const [loginType, setLoginType]=useState('login')
+const errorMessage = typeof error === 'object' && error !== null
+  ? error.message || ''
+  : typeof error === 'string'
+    ? error
+    : ''
+  const handleChange=(e)=>{
+    setform({...form,[e.target.name]:e.target.value})
+    setError('')
+  }
+
+  const handleSubmit=async(e)=>{
+    e.preventDefault()
+
+    if(!form.firstName){
+      return setError('Enter name')
+    }
+    if( !form.lastName){
+      return setError('Enter name')
+    }
+    if(!form.email){
+      return setError('Enter email')
+    }
+    if(!form.password || form.password.length < 8){
+      return setError('Password must be at least 8 characters')
+    }
+
+const res= await register_api(form)
+
+setToast({status:res.status,
+  message:res.message
+})
+setTimeout(() => {
+  setToast({status:false,
+  message:''
+})
+}, 3000);
+
+
+
+
+  }
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center bg-slate-100 px-4 py-8">
+      {toast.status && (
+        <div
+          role="status"
+          className="fixed right-4 top-4 z-50 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg"
+        >
+          {toast.message}
+        </div>
+      )}
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="mb-7 text-center">
+          <h1 className="text-2xl font-semibold text-slate-900">Create account</h1>
+          <p className="mt-1 text-sm text-slate-500">Enter your details to get started</p>
+        </div>
+
+       
+        {loginType == 'login' &&
+          <form className="space-y-4" onSubmit={handleSubmit}>
+        
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+            />
+              {errorMessage.toLowerCase().includes('email') && (
+                           <p className='text-red-700'>{errorMessage}</p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="At least 8 characters"
+              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+            />
+            {errorMessage.toLowerCase().includes('password') && (
+                           <p className='text-red-700'>{errorMessage}</p>
+            )}
+          </div>
+
+        
+
+          <button
+            type="submit"
+            className="h-11 w-full rounded-lg bg-slate-900 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+          >
+            Login
+          </button>
+           <div className='flex justify-center'>
+         I don't have a account__<strong className='cursor-pointer text-blue-700' onClick={()=>setLoginType('register')} > Create Account</strong>
+        </div>
+        </form>
+        }
+        {loginType == 'register' &&
+         <form className="space-y-4" onSubmit={handleSubmit}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="firstName" className="mb-1.5 block text-sm font-medium text-slate-700">
+                First name
+              </label>
+              <input
+                id="firstName"
+                name="firstName"
+                type="text"
+                value={form.firstName}
+                onChange={handleChange}
+                placeholder="First name"
+                className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              />
+                {typeof error === 'string' && error.toLowerCase().includes('name') && (
+              <p className='text-red-700'>{errorMessage}</p>
+            )}
+            </div>
+
+            <div>
+              <label htmlFor="lastName" className="mb-1.5 block text-sm font-medium text-slate-700">
+                Last name
+              </label>
+              <input
+                id="lastName"
+                name="lastName"
+                type="text"
+                value={form.lastName}
+                onChange={handleChange}
+                placeholder="Last name"
+                className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              />
+                {typeof error === 'string' && error.toLowerCase().includes('name') && (
+              <p className='text-red-700'>{errorMessage}</p>
+            )}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+            />
+             {typeof error === 'string' && error.toLowerCase().includes('email') && (
+              <p className='text-red-700'>{errorMessage}</p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="At least 8 characters"
+              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+            />
+           {errorMessage.toLowerCase().includes('password') && (
+                           <p className='text-red-700'>{errorMessage}</p>
+            )}  
+          </div>
+
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-slate-700">Account type</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {['retailer', 'customer', 'delivery_man'].map((role) => (
+                <label
+                  key={role}
+                  className="cursor-pointer rounded-lg border border-slate-300 px-2 py-2.5 text-center text-xs font-medium text-slate-600 transition has-[:checked]:border-slate-900 has-[:checked]:bg-slate-900 has-[:checked]:text-white"
+                >
+                  <input type="radio" name="account_type" value={role} onChange={handleChange} className="sr-only"  />
+                  {role.charAt(0).toUpperCase() + role.slice(1)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <button
+            type="submit"
+            onClick={()=> setLoginType('register')}
+            className="h-11 w-full rounded-lg bg-slate-900 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+          >
+            Create account
+          </button>
+           <div className='flex justify-center'>
+         I have a account  <strong className='cursor-pointer text-blue-700' onClick={()=>setLoginType('login')} > Login</strong>
+        </div>
+        </form>
+        }
+       
+      </div>
+    </div>
+  )
+}
