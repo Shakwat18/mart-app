@@ -1,19 +1,23 @@
-const { registerService, loginService, verifyEmailService } = require("../services/auth.service");
+const {
+  registerService,
+  loginService,
+  verifyEmailService,
+  forgotPasswordService,
+} = require("../services/auth.service");
 
 
 exports.registerController =async (req, res) => {
- const result=await registerService(req,res)
-
- 
+ await registerService(req, res);
 };
 
 
 exports.loginController =async (req, res) => {
- const result=await loginService(req,res)
-
+ await loginService(req, res);
 };
 
 exports.verifyEmailController =async (req, res) => {
- const result=await verifyEmailService(req,res)
-
+ await verifyEmailService(req, res);
+};
+exports.forgotPasswordController =async (req, res) => {
+ await forgotPasswordService(req, res);
 };

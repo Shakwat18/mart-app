@@ -19,7 +19,7 @@ const authSchema = mongoose.Schema({
     password: {
         type: String,
         required: true,
-        selected: false,
+        select: false,
     },
     isBan:{
         type: Boolean,
@@ -31,7 +31,12 @@ const authSchema = mongoose.Schema({
     },
     emailVerifyToken:{
         type:String
-    }
+    },
+    otp:{
+        type:Number
+    },
+    
+
 });
 
 const authModel = mongoose.model('auth', authSchema);

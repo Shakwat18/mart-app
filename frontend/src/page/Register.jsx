@@ -2,12 +2,14 @@ import React, { useState } from 'react'
 import { login_api, register_api } from '../../service/auth'
 import {Link, useNavigate, useParams} from 'react-router'
 import { useEffect } from 'react'
+import {EyeClosed, EyeIcon} from 'lucide-react'
 
 export default function Register() {
   const [form, setform]=useState({})
 const [toast, setToast]=useState()
 const [error,setError]=useState('')
 const [loginType, setLoginType]=useState('login')
+const [Showpassword, setShowPassword]=useState(false)
 const {type}=useParams()
 
 useEffect(()=>{
@@ -93,25 +95,34 @@ setTimeout(() => {
             )}
           </div>
 
+         
           <div>
             <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
               Password
             </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="At least 8 characters"
-              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            />
-            {errorMessage.toLowerCase().includes('password') && (
+            <div className="flex h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 transition focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
+              <input
+                id="password"
+                name="password"
+                type={Showpassword ? "text" : "password"}
+                value={form.password}
+                onChange={handleChange}
+                placeholder="At least 8 characters"
+                className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                aria-label={Showpassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((pre) => !pre)}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
+              >
+                {!Showpassword ? <EyeIcon size={18} aria-hidden="true" /> : <EyeClosed size={18} aria-hidden="true" />}
+              </button>
+            </div>
+           {errorMessage.toLowerCase().includes('password') && (
                            <p className='text-red-700'>{errorMessage}</p>
-            )}
-            <Link to={'/forgot-password'} className='text-blue-500 cursor-pointer'>Forgot password?</Link>
+            )}  
           </div>
-
         
 
           <button
@@ -187,15 +198,25 @@ setTimeout(() => {
             <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
               Password
             </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="At least 8 characters"
-              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            />
+            <div className="flex h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 transition focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
+              <input
+                id="password"
+                name="password"
+                type={Showpassword ? "text" : "password"}
+                value={form.password}
+                onChange={handleChange}
+                placeholder="At least 8 characters"
+                className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                aria-label={Showpassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((pre) => !pre)}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
+              >
+                {!Showpassword ? <EyeIcon size={18} aria-hidden="true" /> : <EyeClosed size={18} aria-hidden="true" />}
+              </button>
+            </div>
            {errorMessage.toLowerCase().includes('password') && (
                            <p className='text-red-700'>{errorMessage}</p>
             )}  

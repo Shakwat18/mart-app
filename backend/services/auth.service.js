@@ -1,19 +1,23 @@
 const authModel = require("../models/auth.model");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-const { sendCustomerVerificationEmail } = require("../utils/email.helper");
+const {
+  sendCustomerVerificationEmail,
+  sendPasswordResetOtpEmail,
+} = require("../utils/email.helper");
 require("dotenv").config();
 
-exports.registerService = async (req,res) => {
+exports.registerService = async (req, res) => {
   try {
     const { firstName, lastName, email, password, role } = req.body;
 
     const hashpass = await bcrypt.hash(password, Number(process.env.salt));
- const isEmail= await authModel.findOne({email})
-if(isEmail){
-       res.status(404).json( { status: false, message: "email is already exist" });
-
-}
+    const isEmail = await authModel.findOne({ email });
+    if (isEmail) {
+      return res
+        .status(404)
+        .json({ status: false, message: "email is already exist" });
+    }
 
     const data = await authModel.create({
       firstName,
@@ -23,12 +27,10 @@ if(isEmail){
       role,
     });
 
-
-
     const payload = {
       userId: data._id,
       email: data.email,
-      role:data.role
+      role: data.role,
     };
 
     const emailVerifyToken = jwt.sign(payload, process.env.JWT_SECRET, {
@@ -36,71 +38,173 @@ if(isEmail){
     });
     const frontendUrl = new URL(process.env.FRONTEND_URL);
     frontendUrl.searchParams.set("token", emailVerifyToken);
+    frontendUrl.searchParams.set("email", email);
     data.emailVerifyToken = emailVerifyToken;
     await data.save();
-    await sendCustomerVerificationEmail({ user: data, url: frontendUrl.toString() });
+    await sendCustomerVerificationEmail({
+      user: data,
+      url: frontendUrl.toString(),
+    });
 
-    res.status(201).json({ status: true, message: "Account created Successfully", data });
+    return res
+      .status(201)
+      .json({ status: true, message: "Account created Successfully", data });
   } catch (error) {
-     res.status(500).json( {
+    if (res.headersSent) {
+      return;
+    }
+    return res.status(500).json({
       status: false,
       message: "Account is not created Successfully",
       error: error.message,
     });
   }
 };
-exports.loginService = async (req,res) => {
+exports.loginService = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const comPass = await authModel.find({
-      email,
-    });
-    const isMatch = await bcrypt.compare(password, comPass);
-
-    if (!isMatch) {
-       res.status(404).json( { status: false, message: "email or Password is invalid" });
+    const user = await authModel.findOne({ email }).select("+password");
+    if (!user) {
+      return res
+        .status(404)
+        .json({ status: false, message: "email or Password is invalid" });
     }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res
+        .status(404)
+        .json({ status: false, message: "email or Password is invalid" });
+    }
+
+    if (!user.isEmailVerified) {
+      return res
+        .status(404)
+        .json({ status: false, message: "Verify your email" });
+    }
+
     const payload = {
-      userId: data._id,
-      email: data.email,
-      role:data.role
+      userId: user._id,
+      email: user.email,
+      role: user.role,
     };
 
-    const token = jwt.sign(payload, process.env.JWT_SECRET,{expiresIn:'3d'});
+    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+      expiresIn: "3d",
+    });
 
     res.cookie("token", token, {
       maxAge: 2 * 24 * 60 * 60 * 1000,
     });
 
-     res.status(200).json( { status: true, message: "Login  Successfully" });
+    return res
+      .status(200)
+      .json({ status: true, message: "Login  Successfully" });
   } catch (error) {
-     res.status(500).json( { status: true, message: "Login failed", error: error.message });
+    if (res.headersSent) {
+      return;
+    }
+    return res
+      .status(500)
+      .json({ status: true, message: "Login failed", error: error.message });
   }
 };
 
+exports.verifyEmailService = async (req, res) => {
+  try {
+    const { token, email } = req.query;
 
-exports.verifyEmailService=async(req,res)=>{
-try {
-  const {token}= req.query
-const {email}=req.query
-const isEmailVerified= await authModel.aggregate([
-  {
-    $match:{email, emailVerifyToken:token},
+    if (!token || !email) {
+      return res.status(400).json({
+        status: false,
+        message: "Verification token and email are required",
+      });
+    }
 
-  },
-  {$count:'emailVerifyToken'}
-])
+    let payload;
+    try {
+      payload = jwt.verify(token, process.env.JWT_SECRET);
+    } catch {
+      return res.status(404).json({
+        status: false,
+        message: "Invalid or expired verification token",
+      });
+    }
 
-if (isEmailVerified != 1 || isEmailVerified>1 || isEmailVerified<1){
-  res.status(404).json({ status: false, message: "Email is not verified" })
-}
-await authModel.updateOne({email},{emailVerifyToken:null})
-  res.status(200).json({ status: true, message: "Email is  verified" })
+    if (payload.email !== email) {
+      return res.status(404).json({
+        status: false,
+        message: "Email is not verified",
+      });
+    }
 
-} catch (error) {
-     res.status(500).json( { status: false, message: "Something is wrong", error: error.message });
-  
-}
-res.send(isEmailVerified)
-}
+    const user = await authModel.findOne({
+      _id: payload.userId,
+      email,
+      emailVerifyToken: token,
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        message: "Email is not verified",
+      });
+    }
+
+    await authModel.updateOne(
+      { _id: user._id },
+      { isEmailVerified: true, emailVerifyToken: null },
+    );
+
+    return res.status(200).json({
+      status: true,
+      message: "Email is verified",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      status: false,
+      message: "Something is wrong",
+      error: error.message,
+    });
+  }
+};
+
+exports.forgotPasswordService = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        status: false,
+        message: "Email is required",
+      });
+    }
+
+    const user = await authModel.findOne({
+      email,
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        message: "Email is not found",
+      });
+    }
+    const otp = Math.floor(Math.random() * 90000) + 10000;
+    await authModel.updateOne({ _id: user._id, email }, { otp });
+
+    await sendPasswordResetOtpEmail({ user, otp });
+
+    return res.status(200).json({
+      status: true,
+      message: "OTP sent to your email",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      status: false,
+      message: "Something is wrong",
+      error: error.message,
+    });
+  }
+};

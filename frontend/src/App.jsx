@@ -4,6 +4,7 @@ import Register from './page/Register'
 import VerifyEmailPage from './page/VerifyEmailPage'
 import ForgotPage from './page/ForgotPage'
 import PageNotFound from './page/Page-Not-found'
+import OTPpage from './page/OTPpage'
 export default function App() {
   return (
     <BrowserRouter>
@@ -11,6 +12,7 @@ export default function App() {
       <Route path='/:type' element={<Register/>}/>
       <Route path='/forgot-password' element={<ForgotPage/>}/>
       <Route path='/verify-email' element={<VerifyEmailPage/>}/>
+      <Route path='/otp' element={<OTPpage/>}/>
 
       {/* wrong route */}
       <Route path='/*' element={<PageNotFound/>}/>
