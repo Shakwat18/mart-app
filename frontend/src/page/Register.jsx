@@ -121,7 +121,8 @@ setTimeout(() => {
             </div>
            {errorMessage.toLowerCase().includes('password') && (
                            <p className='text-red-700'>{errorMessage}</p>
-            )}  
+            )}
+            <Link to={'/forgot-password'} className='text-blue-500 cursor-pointer'>Forgot password?</Link>
           </div>
         
 
