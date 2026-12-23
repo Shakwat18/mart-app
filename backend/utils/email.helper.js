@@ -72,7 +72,7 @@ exports.sendCustomerVerificationEmail = async ({ user, url }) => {
                       <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: auto;">
                         <tr>
                           <td style="font-family: 'Inter', sans-serif; font-size: 16px; vertical-align: top; background-color: #10b981; border-radius: 8px; text-align: center;">
-                            <a href="${encodeURI(url)}" target="_blank" style="display: inline-block; color: #ffffff !important; background-color: #10b981; border: solid 1px #10b981; border-radius: 8px; box-sizing: border-box; cursor: pointer; text-decoration: none; font-size: 16px; font-weight: bold; margin: 0; padding: 16px 40px; border-color: #10b981;">Verify My Account</a>
+                            <a href="${url}" target="_blank" style="display: inline-block; color: #ffffff !important; background-color: #10b981; border: solid 1px #10b981; border-radius: 8px; box-sizing: border-box; cursor: pointer; text-decoration: none; font-size: 16px; font-weight: bold; margin: 0; padding: 16px 40px; border-color: #10b981;">Verify My Account</a>
                           </td>
                         </tr>
                       </table>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { resetPassword_api } from '../../service/auth'
+import { forgetPassword_api } from '../../service/auth'
 import { useNavigate } from 'react-router'
 
 function ForgotPage() {
@@ -9,19 +9,24 @@ const [error,setError]=useState('')
 const [toast,setToast]=useState('')
 const handleSubmit=async(e)=>{
 e.preventDefault()
+setError('')
+setToast('')
 if(!email){
     setError('Enter your email')
     return
 }
-const res = await resetPassword_api(email)
-if (res?.ok) {
-    navigate('/otp', { state: { email } })
-    
+try {
+  const res = await forgetPassword_api(email)
+  if (!res?.status) {
+    setToast(res?.message || 'Unable to send OTP')
+    setTimeout(() => setToast(''), 3000)
+    return
+  }
+  navigate('/otp', { state: { email } })
+} catch {
+  setToast('Unable to send OTP')
+  setTimeout(() => setToast(''), 3000)
 }
-setToast(res?.message || 'Unable to send OTP')
-setTimeout(() => {
-setToast('')
-}, 3000);
 }
 
   return (

@@ -1,25 +1,30 @@
-import React from 'react'
-import { useEffect } from 'react'
-import {useSearchParams} from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { verifyEmail_api } from '../../service/auth'
-import { useState } from 'react';
-function VerifyEmailPage() {
-      const [searchParams, setSearchParams] = useSearchParams();
 
-    const token= searchParams.get('token')
-    const email= searchParams.get('email')
-    const [toast, setToast]=useState()
+function VerifyEmailPage() {
+    const [searchParams] = useSearchParams();
+
+    const token = searchParams.get('token')
+    const email = searchParams.get('email')
+    const [toast, setToast] = useState()
+    const verificationKey = useRef(null)
     
-    useEffect(()=>{
-       ( async()=>{
-const res= await verifyEmail_api(email,token)
-setToast(res.message)
-setTimeout(() => {
-setToast('')
-  
-}, 30000);
-       } )()
-    },[])
+    useEffect(() => {
+      if (!email || !token) return
+
+      const requestKey = `${email}:${token}`
+      if (verificationKey.current === requestKey) return
+      verificationKey.current = requestKey
+
+      const verifyEmail = async () => {
+        const res = await verifyEmail_api(email, token)
+        setToast(res?.message)
+        setTimeout(() => setToast(''), 30000)
+      }
+
+      verifyEmail()
+    }, [email, token])
   return (
     <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-100 px-4 py-10">
        {toast && (
@@ -53,7 +58,7 @@ setToast('')
           Email Verification
         </h1>
         <p className="mb-8 text-sm leading-6 text-slate-500">
-          {toast.message || 'Verifying your email address...'}
+          {toast|| 'Verifying your email address...'}
         </p>
 
         <div className="flex flex-col gap-3 sm:flex-row">

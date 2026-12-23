@@ -1,16 +1,20 @@
 import { Eye, EyeClosed } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
+import { resetPassword_api } from "../../service/auth";
+import { useNavigate } from "react-router";
 
 function ResetPasswordPage() {
   const [password, setPassword] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const [toast,setToast]=useState('')
   const [error, setError] = useState("");
-
+const navigate=useNavigate()
   const handleChange = (e) => {
    
     setPassword({ ...password, [e.target.name]: e.target.value });
   };
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault()
      if (password.password !== password.confirmPassword) {
       setError("Password is not matched");
       return
@@ -20,10 +24,23 @@ function ResetPasswordPage() {
       return
     }
     setError('')
-    alert(password.password);
+ const res=   await resetPassword_api(password.password,sessionStorage.getItem("otpEmail"))
+ setToast(res.message)
+ if(res.status){
+  sessionStorage.removeItem("otpEmail");
+  navigate('/login')
+}
   };
   return (
     <div className="w-screen h-screen flex justify-center items-center ">
+       {toast && (
+        <div
+          role="status"
+          className="absolute right-4 top-4 z-50 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl"
+        >
+          {toast}
+        </div>
+      )}
       <div className="w-[35%] h-[45%] shadow-lg rounded-xl  p-10">
         <h2 className="mb-4 text-black font-monospace text-lg font-bold">
           Reset Your Password
@@ -42,7 +59,7 @@ function ResetPasswordPage() {
               value={password.password}
               onChange={handleChange}
               placeholder="new Password"
-              className="bg-transparent outline-none"
+              className="bg-transparent outline-none w-full"
             />
             <button
               className="bg-sky-50 p-1 rounded-lg"
@@ -66,7 +83,7 @@ function ResetPasswordPage() {
               value={password.confirmPassword}
               onChange={handleChange}
               placeholder="Confirm Password"
-              className="bg-transparent outline-none"
+              className="bg-transparent outline-none w-full"
             />
             <button
               className="bg-sky-50 p-1 rounded-lg"

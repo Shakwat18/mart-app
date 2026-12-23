@@ -6,7 +6,10 @@ import ForgotPage from './page/ForgotPage'
 import PageNotFound from './page/Page-Not-found'
 import OTPpage from './page/OTPpage'
 import ResetPasswordPage from './page/ResetPasswordPage'
+import useUser from './components/hooks/userHook'
 export default function App() {
+  useUser()
+  
   return (
     <BrowserRouter>
     <Routes>

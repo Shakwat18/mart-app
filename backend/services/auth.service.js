@@ -36,7 +36,7 @@ exports.registerService = async (req, res) => {
     const emailVerifyToken = jwt.sign(payload, process.env.JWT_SECRET, {
       expiresIn: "1d",
     });
-    const frontendUrl = new URL(process.env.FRONTEND_URL);
+    const frontendUrl = new URL(`${process.env.FRONTEND_URL}/verify-email`);
     frontendUrl.searchParams.set("token", emailVerifyToken);
     frontendUrl.searchParams.set("email", email);
     data.emailVerifyToken = emailVerifyToken;
@@ -100,7 +100,7 @@ exports.loginService = async (req, res) => {
 
     return res
       .status(200)
-      .json({ status: true, message: "Login  Successfully" });
+      .json({ status: true, message: "Login  Successfully" ,token});
   } catch (error) {
     if (res.headersSent) {
       return;
@@ -208,3 +208,69 @@ exports.forgotPasswordService = async (req, res) => {
     });
   }
 };
+
+exports.verifyOTPService=async(req,res)=>{
+  try {
+    const {email,otp}= req.query
+    const user= await authModel.findOne({email:email})
+    if(!user){
+      return res.status(400).json({
+        status:false,
+        message:'User is not found'
+      })
+    }
+    await authModel.findOneAndUpdate({email,otp},{otp:null})
+    return res.status(200).json({
+      status:true,
+     message:'successfully verified your otp'
+    })
+
+  } catch (error) {
+     return res.status(500).json({
+      status: false,
+      message: "Something is wrong",
+      error: error.message,
+    });
+  }
+}
+exports.resetPasswordService=async (req,res)=>{
+  try {
+    const {password,email}=req.body
+    if(!password){
+      return res.status(400).json({
+        status:false,
+        message:'Enter your password'
+      })
+    }
+    const hashPass= await bcrypt.hash(password, 10)
+const user=await authModel.findOneAndUpdate({email},{password:hashPass})
+if(!user){
+return res.status(400).json({
+        status:false,
+        message:'User is not found'
+      })
+}
+return res.status(200).json({
+  status:true,
+  message:"password reset successfully"
+})
+  } catch (error) {
+     return res.status(500).json({
+      status: false,
+      message: "Something is wrong",
+      error: error.message,
+    });
+  }
+}
+
+const sessionService=async(req,res)=>{
+
+  const id= req.userId
+
+  const user= await authModel.findOne(id)
+
+ return res.status(303).json({
+  status:true,
+  user
+ })
+}

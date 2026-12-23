@@ -3,6 +3,8 @@ const {
   loginService,
   verifyEmailService,
   forgotPasswordService,
+  resetPasswordService,
+  verifyOTPService,
 } = require("../services/auth.service");
 
 
@@ -18,6 +20,15 @@ exports.loginController =async (req, res) => {
 exports.verifyEmailController =async (req, res) => {
  await verifyEmailService(req, res);
 };
+exports.verifyOTPController =async (req, res) => {
+ await verifyOTPService(req, res);
+};
 exports.forgotPasswordController =async (req, res) => {
  await forgotPasswordService(req, res);
+};
+exports.resetPasswordController =async (req, res) => {
+ await resetPasswordService(req, res);
+};
+exports.sessionController =async (req, res) => {
+ await sessionService(req, res);
 };
