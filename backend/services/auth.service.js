@@ -263,7 +263,7 @@ return res.status(200).json({
   }
 }
 
-const sessionService=async(req,res)=>{
+exports.sessionService=async(req,res)=>{
 
   const id= req.userId
 

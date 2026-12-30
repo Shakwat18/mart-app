@@ -48,6 +48,7 @@ if(loginType == 'register' || loginType== 'login'){
 
 const res=loginType== 'login' ? await login_api(form):await register_api(form)
 if (loginType == 'register' && res.ok) navigate('/verify-email')
+if (loginType == 'login' && res.ok) navigate('/')
 setToast(res.message)
 setTimeout(() => {
   setToast('')
