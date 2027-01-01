@@ -1,9 +1,12 @@
 import React from 'react'
+import NavBar from './NavBar'
 
 function Customer() {
   return (
     <div>
-      customer
+     <nav>
+        <NavBar/>
+     </nav>
     </div>
   )
 }
