@@ -23,10 +23,7 @@ try {
 req.user=user
 req.email=decode.email
 req.userId=decode.userId
-    return res.status(200).json({
-        status: true,
-        user,
-    })
+    return next()
 } catch (error) {
     return res.status(401).json({
         status:false,

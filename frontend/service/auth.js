@@ -87,6 +87,17 @@ export const session_api=async()=>{
   return data
 }
 
+export const logOut_api=async()=>{
+  const res = await fetch(`http://localhost:3000/api/auth/logOut`,{
+    credentials:'include'
+  })
+  const data= await res.json()
+  if (!res.ok) {
+    return { status: false, message: data.message || 'Unable to log out' }
+  }
+  return data
+}
+
 
 
 

@@ -6,6 +6,8 @@ const {
   resetPasswordService,
   verifyOTPService,
   sessionService,
+  logOutService,
+  
 } = require("../services/auth.service");
 
 
@@ -32,4 +34,7 @@ exports.resetPasswordController =async (req, res) => {
 };
 exports.sessionController =async (req, res) => {
  await sessionService(req, res);
+};
+exports.logOutController =async (req, res) => {
+ await logOutService(req, res);
 };

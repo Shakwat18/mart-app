@@ -1,5 +1,5 @@
 const express = require('express')
-const { registerController, loginController, verifyEmailController, forgotPasswordController, resetPasswordController, verifyOTPController, sessionController } = require('../controllers/auth.controller')
+const { registerController, loginController, verifyEmailController, forgotPasswordController, resetPasswordController, verifyOTPController, sessionController, logOutController } = require('../controllers/auth.controller')
 const { authMiddleware } = require('../middleware/auth.middleware')
 
 const authRoute = express.Router()
@@ -11,6 +11,7 @@ authRoute.post('/login', loginController)
  authRoute.post('/forgetPassword', forgotPasswordController)
  authRoute.patch('/resetPassword', resetPasswordController)
  authRoute.get('/session', authMiddleware,sessionController)
+ authRoute.get('/logOut', logOutController)
 
 
 module.exports = authRoute

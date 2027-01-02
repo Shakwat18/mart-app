@@ -265,12 +265,17 @@ return res.status(200).json({
 
 exports.sessionService=async(req,res)=>{
 
-  const id= req.userId
-
-  const user= await authModel.findOne(id)
-
- return res.status(303).json({
+ return res.status(200).json({
   status:true,
-  user
+  user:req.user
+ })
+}
+exports.logOutService=async(req,res)=>{
+
+ res.clearCookie('token', { path: '/' })
+
+ return res.status(200).json({
+  status:true,
+  message:'Logged out successfully'
  })
 }

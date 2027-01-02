@@ -1,21 +1,30 @@
 import React, { useState } from 'react'
-import { login_api, register_api } from '../../service/auth'
+import { login_api, register_api, session_api } from '../../service/auth'
 import {Link, useNavigate, useParams} from 'react-router'
 import { useEffect } from 'react'
 import {EyeClosed, EyeIcon} from 'lucide-react'
+import { useDispatch } from 'react-redux'
+import { setUser } from '../components/slice/userSlice'
 
 export default function Register() {
-  const [form, setform]=useState({})
+  const {type}=useParams()
+  const [form, setform]=useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    role: ''
+  })
 const [toast, setToast]=useState()
 const [error,setError]=useState('')
-const [loginType, setLoginType]=useState('login')
+const [loginType, setLoginType]=useState(type === 'register' ? 'register' : 'login')
 const [Showpassword, setShowPassword]=useState(false)
-const {type}=useParams()
 
 useEffect(()=>{
-setLoginType(type)
-},[])
+setLoginType(type === 'register' ? 'register' : 'login')
+},[type])
 const navigate= useNavigate()
+const dispatch = useDispatch()
 
 const errorMessage = typeof error === 'object' && error !== null
   ? error.message || ''
@@ -30,29 +39,64 @@ const errorMessage = typeof error === 'object' && error !== null
   const handleSubmit=async(e)=>{
     e.preventDefault()
 
-    if (loginType == 'register') {
-      if (!form.firstName) {
-        return setError('Enter name')
+    if (loginType === 'register') {
+      if (!form.firstName.trim()) {
+        return setError('Enter first name')
       }
-      if (!form.lastName) {
-        return setError('Enter name')
+      if (!form.lastName.trim()) {
+        return setError('Enter last name')
+      }
+      if (!form.role) {
+        return setError('Select an account type')
       }
     }
-if(loginType == 'register' || loginType== 'login'){
-    if (!form.email) {
+    if (loginType === 'register' || loginType === 'login'){
+    if (!form.email.trim()) {
       return setError('Enter email')
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      return setError('Enter a valid email')
     }
     if (!form.password || form.password.length < 8) {
       return setError('Password must be at least 8 characters')
     }}
 
-const res=loginType== 'login' ? await login_api(form):await register_api(form)
-if (loginType == 'register' && res.ok) navigate('/verify-email')
-if (loginType == 'login' && res.ok) navigate('/')
-setToast(res.message)
+try {
+const payload = {
+  ...form,
+  firstName: form.firstName.trim(),
+  lastName: form.lastName.trim(),
+  email: form.email.trim()
+}
+const res=loginType === 'login' ? await login_api(payload):await register_api(payload)
+
+if (loginType === 'register' && res.status) {
+  navigate('/verify-email')
+setToast(res.message )
+
+  return
+}
+if (loginType === 'login' && res.status) {
+  const session = await session_api()
+  if (!session.status || !session.user) {
+    setError(session.message || 'Unable to restore session')
+    setToast(session.message || 'Unable to restore session')
+    return
+  }
+  dispatch(setUser(session.user))
+  navigate('/')
+setToast(res.message )
+  return
+}
+setError(res.message || 'Request failed')
+setToast(res.message || 'Request failed')
+} catch {
+setToast('Unable to connect to the server')
+} finally {
 setTimeout(() => {
   setToast('')
 }, 3000);
+}
 
 
 
@@ -70,7 +114,7 @@ setTimeout(() => {
       )}
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-7 text-center">
-          <h1 className="text-2xl font-semibold text-slate-900">Login </h1>
+          <h1 className="text-2xl font-semibold text-slate-900">{loginType.slice(0,1).toUpperCase()+loginType.slice(1)} </h1>
           <p className="mt-1 text-sm text-slate-500">Enter your details to get started</p>
         </div>
 
@@ -237,11 +281,13 @@ setTimeout(() => {
                 </label>
               ))}
             </div>
+            {errorMessage.toLowerCase().includes('account type') && (
+              <p className='mt-1 text-red-700'>{errorMessage}</p>
+            )}
           </fieldset>
 
           <button
             type="submit"
-            onClick={()=> {setLoginType('register')}}
             className="h-11 w-full rounded-lg bg-slate-900 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
           >
             Create account
