@@ -9,7 +9,14 @@ Mart App is a full-stack React and Express project with MongoDB-backed user acco
 - Customer, retailer, and delivery-person account types.
 - Registration and login views at `/register`.
 - Client-side required-field and password-length validation.
+- Route-aware login and registration forms for `/login` and `/register`.
+- Email format, required name, password, and account-type validation.
 - Registration API integration using the browser `fetch` API.
+- Login API integration with JWT cookie credentials.
+- Session restoration from the authenticated backend user.
+- Redux user state updates after login and logout.
+- Protected session and logout routes.
+- Logout cookie clearing and redirect to the login route.
 - Success/error toast messages on the registration page.
 - Express 5 REST API.
 - MongoDB integration through Mongoose.
@@ -83,7 +90,16 @@ martApp/
 
 ### Login
 
-The frontend contains a login view and the backend exposes `POST /api/auth/login`. The login endpoint compares credentials and, when successful, creates a JWT and stores it in a `token` cookie.
+The frontend contains login and registration views at `/:type`. The login endpoint compares credentials and, when successful, creates a JWT and stores it in a `token` cookie.
+
+After a successful login, the frontend requests `GET /api/auth/session`, stores the returned user in Redux, and navigates to `/`.
+
+### Session and logout
+
+- `GET /api/auth/session` requires authentication and returns the current user.
+- `GET /api/auth/logOut` clears the authentication cookie.
+- The auth middleware accepts a bearer token or the `token` cookie, verifies the JWT, loads the user, and passes control to the next route handler.
+- The frontend clears Redux user state after logout and navigates to `/login`.
 
 ## API routes
 
@@ -91,6 +107,8 @@ The frontend contains a login view and the backend exposes `POST /api/auth/login
 | --- | --- | --- |
 | `POST` | `/api/auth/register` | Register a new customer, retailer, or delivery person |
 | `POST` | `/api/auth/login` | Authenticate a user |
+| `GET` | `/api/auth/session` | Return the authenticated user |
+| `GET` | `/api/auth/logOut` | Clear the authentication cookie and end the frontend session |
 
 The backend API base URL used by the frontend is currently `http://localhost:3000`.
 
@@ -166,13 +184,12 @@ npm run lint     # Run ESLint
 
 ## Current development status
 
-The initial authentication screens and backend structure are implemented. The following areas should be verified or completed before production use:
+The authentication screens, backend authentication routes, session restoration, and logout flow are implemented. The following areas should be verified or completed before production use:
 
-- Backend login credential lookup and password comparison.
-- Duplicate-email response handling so execution stops after the conflict response.
-- Auth middleware implementation and protected routes.
+- Backend login credential lookup and password comparison behavior.
+- Duplicate-email response handling.
+- Remaining protected application routes.
 - Email-verification route and verification status update.
-- Frontend login API integration.
-- Centralized API base URL and CORS configuration.
+- Centralized API base URL configuration.
 - Input validation and normalized API errors.
 - Automated backend and frontend tests.
